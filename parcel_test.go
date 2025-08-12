@@ -35,9 +35,7 @@ func TestAddGetDelete(t *testing.T) {
 	// настройте подключение к БД
 	db, err := sql.Open("sqlite", "tracker.db")
 
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	defer db.Close()
 
 	store := NewParcelStore(db)
@@ -48,6 +46,7 @@ func TestAddGetDelete(t *testing.T) {
 	p_number, err1 := store.Add(parcel)
 	assert.NoError(t, err1)
 	assert.NotEmpty(t, p_number)
+	parcel.Number = p_number
 
 	// get
 	// получите только что добавленную посылку, убедитесь в отсутствии ошибки
@@ -56,11 +55,7 @@ func TestAddGetDelete(t *testing.T) {
 	p, err2 := store.Get(p_number)
 
 	assert.NoError(t, err2)
-	assert.Equal(t, parcel.Address, p.Address)
-	assert.Equal(t, parcel.Client, p.Client)
-	assert.Equal(t, parcel.CreatedAt, p.CreatedAt)
-	assert.Equal(t, parcel.Status, p.Status)
-	assert.Equal(t, p_number, p.Number)
+	assert.Equal(t, parcel, p)
 
 	// delete
 	// удалите добавленную посылку, убедитесь в отсутствии ошибки
@@ -81,9 +76,7 @@ func TestSetAddress(t *testing.T) {
 	// настройте подключение к БД
 	db, err := sql.Open("sqlite", "tracker.db")
 
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	defer db.Close()
 
 	store := NewParcelStore(db)
@@ -116,10 +109,7 @@ func TestSetStatus(t *testing.T) {
 	// prepare
 	// настройте подключение к БД
 	db, err := sql.Open("sqlite", "tracker.db")
-
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	defer db.Close()
 
 	store := NewParcelStore(db)
@@ -150,11 +140,10 @@ func TestSetStatus(t *testing.T) {
 // TestGetByClient проверяет получение посылок по идентификатору клиента
 func TestGetByClient(t *testing.T) {
 	// prepare
-	db, err := sql.Open("sqlite", "tracker.db")
+	// настройте подключение к БД
 
-	if err != nil {
-		require.NoError(t, err)
-	} // настройте подключение к БД
+	db, err := sql.Open("sqlite", "tracker.db")
+	require.NoError(t, err)
 	defer db.Close()
 
 	parcels := []Parcel{
@@ -198,9 +187,6 @@ func TestGetByClient(t *testing.T) {
 		_, isParselExist := parcelMap[parcel.Number]
 		assert.True(t, isParselExist)
 		// убедитесь, что значения полей полученных посылок заполнены верно
-		assert.Equal(t, parcelMap[parcel.Number].Address, parcel.Address)
-		assert.Equal(t, parcelMap[parcel.Number].Client, parcel.Client)
-		assert.Equal(t, parcelMap[parcel.Number].CreatedAt, parcel.CreatedAt)
-		assert.Equal(t, parcelMap[parcel.Number].Status, parcel.Status)
+		assert.Equal(t, parcelMap[parcel.Number], parcel)
 	}
 }
